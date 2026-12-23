@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "sonarsense",
+      "front_man": "mission_lead",
+      "aliases": [
+        "sonarsense",
+        "mission_lead"
+      ],
+      "url": "sonarsense"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

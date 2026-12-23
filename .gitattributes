@@ -1,0 +1,3 @@
+runtime/** -text
+vendor/** -text
+* text=auto eol=lf

@@ -1,0 +1,88 @@
+{
+  "brand": "SonarSense mission team",
+  "networks": [
+    {
+      "name": "sonarsense",
+      "front_man": "mission_lead",
+      "hocon": "./sonarsense.network.json",
+      "description": "Tell me what you need to find on the seabed, and I will plan the survey, check it and test it.",
+      "tags": [
+        "agentified-website",
+        "ocean",
+        "sonar",
+        "robotics",
+        "education"
+      ],
+      "sample_queries": [
+        "I need to find 1 m objects in 60 m of water off Chennai today. Set up the fastest safe plan and test it.",
+        "Why not just use the highest frequency?",
+        "Move the survey area next to the coral reserve and tell me if it is allowed.",
+        "Is my plan safe to run, and what is its weakest point?",
+        "Approve this mission. My name is Asha.",
+        "Send the vehicle out now and stream its camera."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This network calls no other site. Any site may call it."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "sonarsense",
+    "front_man": "mission_lead",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b4f8a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "sonarsense",
+        "front_man": "mission_lead",
+        "aliases": [
+          "sonarsense",
+          "mission_lead"
+        ],
+        "url": "sonarsense"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_plan",
+      "update_plan",
+      "undo_change",
+      "load_live_sea",
+      "run_simulation",
+      "compare_sonar_frequencies",
+      "find_best_survey_plans",
+      "approve_mission"
+    ]
+  }
+}

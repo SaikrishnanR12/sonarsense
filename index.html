@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SonarSense: plan a sonar survey with AI agents</title>
+<meta name="description" content="Plan an underwater robot's sonar survey with a team of AI agents that use real acoustics, live sea data and safety checks. An open agentic website.">
+<meta property="og:title" content="SonarSense">
+<meta property="og:description" content="Plan an underwater robot's sonar survey with AI agents, real acoustics and live sea data.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://saikrishnanr12.github.io/sonarsense/assets/auv-01.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#planner">Skip to the planner</a>
+<header class="hero">
+  <div id="hero-view" class="hero-view" aria-hidden="true"><img src="assets/auv-01.jpg" alt=""></div>
+  <nav class="top" aria-label="Main">
+    <a class="brand" href="./">SonarSense</a>
+    <a href="#planner">Planner</a>
+    <a href="#method">Method</a>
+    <a href="#connect">For other agents</a>
+    <a href="https://github.com/SaikrishnanR12/sonarsense">Code</a>
+  </nav>
+  <div class="hero-text">
+    <h1>Plan the sonar survey before the boat leaves</h1>
+    <p>Say what you need to find on the seabed. A team of AI agents sets the sonar, checks the plan against real acoustics and today's sea, and tests it before anyone gets wet.</p>
+    <div class="hero-actions">
+      <a class="button" href="#assistant">Ask the agents</a>
+      <button id="tour" type="button" class="button is-quiet">See it work without AI</button>
+    </div>
+  </div>
+</header>
+
+<main id="planner" class="planner">
+  <section class="map" aria-labelledby="map-heading">
+    <div class="map-head">
+      <h2 id="map-heading">Survey plan</h2>
+      <p id="verdict" class="verdict"></p>
+      <div class="map-tools">
+        <label class="inline">Best plan for
+          <select id="goal">
+            <option value="fastest">least time</option>
+            <option value="least_energy">least battery</option>
+            <option value="finest_detail">finest detail</option>
+          </select>
+        </label>
+        <button id="find-best" type="button">Find it</button>
+        <button id="simulate" type="button">Simulate</button>
+        <button id="undo" type="button" class="plain">Undo</button>
+      </div>
+    </div>
+    <div class="chart">
+      <canvas id="coverage" aria-hidden="true"></canvas>
+      <svg id="chart" tabindex="0" role="application" aria-roledescription="survey chart" aria-label="Survey area on the chart. Arrow keys move it, Shift and arrow keys resize it. The Area number fields below do the same."></svg>
+    </div>
+    <p id="status" class="status" role="status">Drag the area to move it, or its corner to resize it. Arrow keys work too.</p>
+    <dl class="readouts">
+      <div><dt>Strip width</dt><dd id="out-strip"></dd></div>
+      <div><dt>Time</dt><dd id="out-time"></dd></div>
+      <div><dt>Distance</dt><dd id="out-distance"></dd></div>
+      <div><dt>Battery</dt><dd id="out-battery"></dd></div>
+      <div><dt>Sound speed</dt><dd id="out-sound"></dd></div>
+    </dl>
+    <p id="sim-result" class="sim-result"></p>
+    <h3>Checks</h3>
+    <ul id="checks" class="checks"></ul>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Ask the mission team</h2>
+    <p>The mission lead changes the plan for you. It can call an acoustics advisor and a safety officer.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+    <details class="try">
+      <summary>Things to ask</summary>
+      <ul>
+        <li>I need to find 1 m objects in 60 m of water off Chennai today. Set up the fastest safe plan and test it.</li>
+        <li>Why not just use the highest frequency?</li>
+        <li>Move the survey next to the coral reserve and tell me if it is allowed.</li>
+        <li>Approve this mission for me.</li>
+      </ul>
+    </details>
+    <p class="assistant-note">Your messages and this page's plan go to the AI provider you choose in the settings above. You confirm an approval before it happens.</p>
+  </section>
+
+  <section class="settings" aria-labelledby="settings-heading">
+    <h2 id="settings-heading">Settings</h2>
+    <div class="groups">
+      <fieldset><legend>Area</legend>
+        <label>Centre, east (m)<input type="number" data-field="centerX" step="10"></label>
+        <label>Centre, south (m)<input type="number" data-field="centerY" step="10"></label>
+        <label>Width (m)<input type="number" data-field="areaWidth" step="10"></label>
+        <label>Height (m)<input type="number" data-field="areaHeight" step="10"></label>
+        <label>Water depth (m)<input type="number" data-field="waterDepth" step="1"></label>
+      </fieldset>
+      <fieldset><legend>Sonar and vehicle</legend>
+        <label>Smallest object to find (m)<input type="number" data-field="objectSize" step="0.1"></label>
+        <label>Frequency (kHz)<input type="number" data-field="frequency" step="10"></label>
+        <label>Height above seabed (m)<input type="number" data-field="altitude" step="0.5"></label>
+        <label>Speed (m/s)<input type="number" data-field="speed" step="0.05"></label>
+        <label>Overlap (%)<input type="number" data-field="overlap" step="1"></label>
+        <label>Position fix every (m)<input type="number" data-field="fixEvery" step="100"></label>
+      </fieldset>
+      <fieldset><legend>Water and weather</legend>
+        <label>Temperature (°C)<input type="number" data-field="temperature" step="0.1"></label>
+        <label>Salinity (PSU)<input type="number" data-field="salinity" step="0.1"></label>
+        <label>Wind (m/s)<input type="number" data-field="wind" step="0.1"></label>
+        <label>Current (m/s)<input type="number" data-field="current" step="0.01"></label>
+        <label>Waves (m)<input type="number" data-field="waves" step="0.01"></label>
+        <div class="live">
+          <label>Live sea at<select id="place"></select></label>
+          <button id="load-water" type="button">Load</button>
+        </div>
+        <p id="water-source" class="small"></p>
+      </fieldset>
+      <fieldset><legend>Approval</legend>
+        <p id="approval" class="small"></p>
+        <form id="approve-form">
+          <label>Your name<input id="approver" maxlength="60" autocomplete="off"></label>
+          <button type="submit">Approve mission</button>
+        </form>
+        <button id="download" type="button" class="plain" hidden>Download mission file</button>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="figures" aria-label="Sonar figures">
+    <figure>
+      <figcaption><strong>What the sonar sees</strong> Looking along the vehicle's path.</figcaption>
+      <svg id="fan" role="img" aria-label="The sonar fan and the strip of seabed it covers"></svg>
+    </figure>
+    <figure>
+      <figcaption><strong>Strip width by frequency</strong> Metres of usable seabed per pass, for this plan.</figcaption>
+      <svg id="frequencies" role="img" aria-label="Bar chart of usable strip width for each sonar frequency"></svg>
+    </figure>
+  </section>
+</main>
+
+<section id="method" class="prose">
+  <h2>Where the numbers come from</h2>
+  <div class="columns">
+    <p>Higher sonar frequencies show smaller objects, but seawater absorbs them faster. Fly higher and you cover more, but the echo weakens and the beam's spot grows. SonarSense works out where those limits meet, using published formulas: Mackenzie (1981) for sound speed, Ainslie and McColm (1998) for absorption, Coates' approximation for noise, and Lambert's law for the seabed echo.</p>
+    <p>The agents do no arithmetic of their own. Every number comes from the page's code, which you can read and test. The simulation adds position drift between fixes, so a plan with too little overlap or too few fixes really does leave gaps, shown in orange on the chart.</p>
+    <p><strong>Know the limits.</strong> The chart is a practice area. The sonar and vehicle figures are typical assumed values. Sound travels in straight lines here, and one temperature stands for the whole water column. Use SonarSense to learn and to compare plans, not to navigate.</p>
+  </div>
+</section>
+
+<section id="connect" class="prose">
+  <h2>Built to be called by other agents</h2>
+  <p>SonarSense follows the open agentic web specification. Another agentic website can add this address to its agent's tools:</p>
+  <p><code id="network-url">https://saikrishnanr12.github.io/sonarsense/sonarsense</code></p>
+  <p>Its visitors can then ask sonar questions there. Two calculators are shared with every site: comparing sonar frequencies, and searching for the best plan. They run on this site's own code and cannot see or change anyone's plan here.</p>
+  <p>Read the <a href="agent-manifest.json">manifest</a>, the <a href="sonarsense.network.json">agent network</a> or the <a href="https://github.com/SaikrishnanR12/sonarsense">source code</a>.</p>
+</section>
+
+<footer>
+  <p>By Saikrishnan R, from the PROMETHEON adaptive sonar project. Sea data from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). The vehicle, AUV-01, was modelled in Blender.</p>
+</footer>
+</body>
+</html>
